@@ -1713,7 +1713,9 @@ function createChaturbate(PUBLIC_URL) {
         if (m && !m[1].startsWith("http")) {
           out.push(line.replace(m[1], new URL(m[1], baseUrl).toString()));
         } else if (t && !t.startsWith("#") && !t.startsWith("http")) {
-          out.push(baseUrl + t);
+          // new URL resolve certo tanto "seg_1.m4s" quanto "/v1/edge/..."
+          // (concatenar baseUrl + t dobrava o caminho no 2º caso).
+          out.push(new URL(t, baseUrl).toString());
         } else {
           out.push(line);
         }

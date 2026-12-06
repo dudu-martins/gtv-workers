@@ -77,7 +77,7 @@ globalThis.fetch = async (input, init) => {
       return new Response("#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"Audio\",DEFAULT=YES,URI=\"/v1/edge/streams/origin.CbBrasil/chunklist_5.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=1000\nchunklist_5.m3u8\n");
     }
     if (u.pathname.includes("/chunklist_")) {
-      return new Response("#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-MAP:URI=\"init.mp4\"\n#EXTINF:5,\nseg_1.m4s\n#EXTINF:5,\nhttps://edge1-sof.live.mmcdn.com/v1/edge/streams/origin.CbBrasil/seg_2.m4s\n");
+      return new Response("#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-MAP:URI=\"init.mp4\"\n#EXTINF:5,\nseg_1.m4s\n#EXTINF:5,\nhttps://edge1-sof.live.mmcdn.com/v1/edge/streams/origin.CbBrasil/seg_2.m4s\n#EXTINF:5,\n/v1/edge/streams/origin.CbBrasil/seg_3.m4s\n");
     }
   }
   if (u.hostname === "snapshots.xcdnpro.com") {
@@ -248,6 +248,8 @@ let mediaText = await r.text();
 assert.ok(mediaText.startsWith("#EXTM3U"), "proxy media: playlist"); checks++;
 assert.ok(mediaText.includes("https://edge1-sof.live.mmcdn.com/v1/edge/streams/origin.CbBrasil/seg_1.m4s"), "proxy media: segmento relativizado virou absoluto (direto do mmcdn)"); checks++;
 assert.ok(mediaText.includes("https://edge1-sof.live.mmcdn.com/v1/edge/streams/origin.CbBrasil/seg_2.m4s"), "proxy media: segmento absoluto mantido"); checks++;
+assert.ok(mediaText.includes("https://edge1-sof.live.mmcdn.com/v1/edge/streams/origin.CbBrasil/seg_3.m4s"), "proxy media: segmento com caminho absoluto não dobra o caminho"); checks++;
+assert.ok(!mediaText.includes("origin.CbBrasil//v1/"), "proxy media: sem caminho dobrado"); checks++;
 r = await req("/chaturbate/proxy/CbBrasil/media?u=https%3A%2F%2Fevil.example%2Fx.m3u8");
 assert.equal(r.status, 403, "proxy media: host fora do mmcdn é barrado"); checks++;
 
