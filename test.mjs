@@ -68,6 +68,7 @@ globalThis.fetch = async (input, init) => {
     return Response.json(data);
   }
   if (u.pathname.includes("/chatvideocontext/")) {
+    if (globalThis.__failChatCtx) throw new Error("HTTP 403 em " + value);
     return Response.json({ hls_source: "https://example.test/chaturbate.m3u8", room_title: "Ao vivo teste", num_viewers: 30, room_status: "public" });
   }
   if (u.hostname === "snapshots.xcdnpro.com") {
@@ -95,7 +96,7 @@ let r = await req("/health");
 assert.equal((await r.json()).ok, true); checks++;
 const manifest = await getJson("/manifest.json");
 assert.equal(manifest.id, "community.gtv"); checks++;
-assert.equal(manifest.version, "1.5.4"); checks++;
+assert.equal(manifest.version, "1.5.5"); checks++;
 assert.equal(manifest.name, "G-TV"); checks++;
 assert.deepEqual(manifest.idPrefixes, ["cam4:", "stripchat:", "chaturbate:"]); checks++;
 assert.equal(manifest.catalogs.length, 3); checks++;
@@ -214,7 +215,11 @@ streams = await getJson("/stream/tv/stripchat%3AStripBrasil.json");
 assert.ok(streams.streams[0].url.endsWith("/StripBrasil/master.m3u8")); checks++;
 streams = await getJson("/stream/tv/chaturbate%3ACbBrasil.json");
 assert.equal(streams.streams.length, 1, "Chaturbate: só 1 opção de stream"); checks++;
-assert.equal(streams.streams[0].url, "https://example.test/duck-direct.m3u8", "Chaturbate: HLS direto do Duckurbate"); checks++;
+assert.equal(streams.streams[0].url, "https://example.test/chaturbate.m3u8", "Chaturbate: HLS direto com token fresco"); checks++;
+globalThis.__failChatCtx = true;
+streams = await getJson("/stream/tv/chaturbate%3ACbBrasil.json");
+assert.equal(streams.streams[0].url, "https://example.test/duck-direct.m3u8", "Chaturbate: fallback para o Duckurbate"); checks++;
+globalThis.__failChatCtx = false;
 
 // ---- Imagens ----
 r = await req("/cam4/imagem/CamBrasil.jpg");
