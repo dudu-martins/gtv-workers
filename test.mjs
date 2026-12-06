@@ -95,7 +95,7 @@ let r = await req("/health");
 assert.equal((await r.json()).ok, true); checks++;
 const manifest = await getJson("/manifest.json");
 assert.equal(manifest.id, "community.gtv"); checks++;
-assert.equal(manifest.version, "1.5.3"); checks++;
+assert.equal(manifest.version, "1.5.4"); checks++;
 assert.equal(manifest.name, "G-TV"); checks++;
 assert.deepEqual(manifest.idPrefixes, ["cam4:", "stripchat:", "chaturbate:"]); checks++;
 assert.equal(manifest.catalogs.length, 3); checks++;
