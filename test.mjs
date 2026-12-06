@@ -59,17 +59,26 @@ globalThis.fetch = async (input, init) => {
     return Response.json(data);
   }
   if (u.hostname === "duckurbate.xyz") {
+    if (globalThis.__failDuck) throw new Error("HTTP 502 em " + value);
     data = { streams: [
       { name: "🔗 Room", title: "Open her room on chaturbate.com", externalUrl: "https://chaturbate.com/in/?room=CbDuck" },
-      { name: "🟢 Direct", title: "Sans proxy", url: "https://example.test/duck-direct.m3u8" },
+      { name: "🟢 Direct", title: "Sans proxy", url: "https://edge1-sof.live.mmcdn.com/v1/edge/streams/origin.CbBrasil/llhls.m3u8?token=test" },
       { name: "🔴 Live", title: "Via proxy", url: "https://duckurbate.xyz/p/abc.m3u8" },
       { name: "💛 Support", title: "A coffee keeps the servers on", externalUrl: "https://ko-fi.com/pgxduck" }
-    ], directUrl: "https://example.test/duck-direct.m3u8" };
+    ], directUrl: "https://edge1-sof.live.mmcdn.com/v1/edge/streams/origin.CbBrasil/llhls.m3u8?token=test" };
     return Response.json(data);
   }
   if (u.pathname.includes("/chatvideocontext/")) {
-    if (globalThis.__failChatCtx) throw new Error("HTTP 403 em " + value);
     return Response.json({ hls_source: "https://example.test/chaturbate.m3u8", room_title: "Ao vivo teste", num_viewers: 30, room_status: "public" });
+  }
+  // HLS do mmcdn (Chaturbate): master e media playlist do nosso proxy.
+  if (u.hostname.endsWith(".live.mmcdn.com")) {
+    if (u.pathname.endsWith("/llhls.m3u8")) {
+      return new Response("#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"Audio\",DEFAULT=YES,URI=\"/v1/edge/streams/origin.CbBrasil/chunklist_5.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=1000\nchunklist_5.m3u8\n");
+    }
+    if (u.pathname.includes("/chunklist_")) {
+      return new Response("#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-MAP:URI=\"init.mp4\"\n#EXTINF:5,\nseg_1.m4s\n#EXTINF:5,\nhttps://edge1-sof.live.mmcdn.com/v1/edge/streams/origin.CbBrasil/seg_2.m4s\n");
+    }
   }
   if (u.hostname === "snapshots.xcdnpro.com") {
     return new Response(new Uint8Array([255, 216, 255, 1]), { headers: { "Content-Type": "image/jpeg" } });
@@ -96,7 +105,7 @@ let r = await req("/health");
 assert.equal((await r.json()).ok, true); checks++;
 const manifest = await getJson("/manifest.json");
 assert.equal(manifest.id, "community.gtv"); checks++;
-assert.equal(manifest.version, "1.5.6"); checks++;
+assert.equal(manifest.version, "1.5.7"); checks++;
 assert.equal(manifest.name, "G-TV"); checks++;
 assert.deepEqual(manifest.idPrefixes, ["cam4:", "stripchat:", "chaturbate:"]); checks++;
 assert.equal(manifest.catalogs.length, 3); checks++;
@@ -214,16 +223,33 @@ assert.equal(streams.streams[0].url, "https://example.test/live.m3u8"); checks++
 streams = await getJson("/stream/tv/stripchat%3AStripBrasil.json");
 assert.ok(streams.streams[0].url.endsWith("/StripBrasil/master.m3u8")); checks++;
 streams = await getJson("/stream/tv/chaturbate%3ACbBrasil.json");
-assert.equal(streams.streams.length, 3, "Chaturbate: direto + Duckurbate (direto + proxy)"); checks++;
-assert.equal(streams.streams[0].url, "https://example.test/chaturbate.m3u8", "Chaturbate: HLS direto com token fresco"); checks++;
-assert.equal(streams.streams[1].url, "https://example.test/duck-direct.m3u8", "Chaturbate: direto do Duckurbate"); checks++;
-assert.equal(streams.streams[2].url, "https://duckurbate.xyz/p/abc.m3u8", "Chaturbate: via proxy do Duckurbate"); checks++;
-globalThis.__failChatCtx = true;
+assert.equal(streams.streams.length, 2, "Chaturbate: nosso proxy + direto do Duckurbate"); checks++;
+assert.equal(streams.streams[0].url, "https://gtv.test/chaturbate/proxy/CbBrasil/master.m3u8", "Chaturbate: proxy nosso em 1º"); checks++;
+assert.equal(streams.streams[1].url, "https://edge1-sof.live.mmcdn.com/v1/edge/streams/origin.CbBrasil/llhls.m3u8?token=test", "Chaturbate: direto do Duckurbate"); checks++;
+globalThis.__failDuck = true;
 streams = await getJson("/stream/tv/chaturbate%3ACbBrasil.json");
-assert.equal(streams.streams.length, 2, "Chaturbate: sem o direto, só Duckurbate"); checks++;
-assert.equal(streams.streams[0].url, "https://example.test/duck-direct.m3u8", "Chaturbate: direto do Duckurbate"); checks++;
-assert.equal(streams.streams[1].url, "https://duckurbate.xyz/p/abc.m3u8", "Chaturbate: via proxy do Duckurbate"); checks++;
-globalThis.__failChatCtx = false;
+assert.equal(streams.streams.length, 1, "Chaturbate: sem o Duckurbate, só o proxy"); checks++;
+assert.equal(streams.streams[0].url, "https://gtv.test/chaturbate/proxy/CbBrasil/master.m3u8", "Chaturbate: proxy nosso"); checks++;
+globalThis.__failDuck = false;
+
+// ---- Proxy HLS do Chaturbate ----
+r = await req("/chaturbate/proxy/CbBrasil/master.m3u8");
+assert.equal(r.status, 200, "proxy master: 200"); checks++;
+assert.equal(r.headers.get("content-type"), "application/vnd.apple.mpegurl", "proxy master: content-type"); checks++;
+let masterText = await r.text();
+assert.ok(masterText.startsWith("#EXTM3U"), "proxy master: playlist"); checks++;
+assert.ok(masterText.includes("/chaturbate/proxy/CbBrasil/media?u="), "proxy master: media reescrita p/ o proxy"); checks++;
+assert.ok(!masterText.split("\n").some(l => l.trim() === "chunklist_5.m3u8"), "proxy master: sem linha relativa solta"); checks++;
+assert.ok(!masterText.includes('URI="/v1/'), "proxy master: sem URI relativa"); checks++;
+const cbMediaUrl = masterText.match(/\/chaturbate\/proxy\/CbBrasil\/media\?u=([^"\s]+)/)[1];
+r = await req("/chaturbate/proxy/CbBrasil/media?u=" + cbMediaUrl);
+assert.equal(r.status, 200, "proxy media: 200"); checks++;
+let mediaText = await r.text();
+assert.ok(mediaText.startsWith("#EXTM3U"), "proxy media: playlist"); checks++;
+assert.ok(mediaText.includes("https://edge1-sof.live.mmcdn.com/v1/edge/streams/origin.CbBrasil/seg_1.m4s"), "proxy media: segmento relativizado virou absoluto (direto do mmcdn)"); checks++;
+assert.ok(mediaText.includes("https://edge1-sof.live.mmcdn.com/v1/edge/streams/origin.CbBrasil/seg_2.m4s"), "proxy media: segmento absoluto mantido"); checks++;
+r = await req("/chaturbate/proxy/CbBrasil/media?u=https%3A%2F%2Fevil.example%2Fx.m3u8");
+assert.equal(r.status, 403, "proxy media: host fora do mmcdn é barrado"); checks++;
 
 // ---- Imagens ----
 r = await req("/cam4/imagem/CamBrasil.jpg");
