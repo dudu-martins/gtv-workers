@@ -39,6 +39,8 @@ Idealização do G-TV, definição dos requisitos, testes em dispositivos reais 
 
 Porte do addon Express v1.5.2 para Cloudflare Workers, testes simulados e ao vivo, e apoio no diagnóstico dos problemas encontrados.
 
+Os commits com participação do Marcos trazem o trailer `Co-authored-by: Marcos Magnus Martins`.
+
 ## 📌 Aviso
 
 Projeto independente, sem afiliação oficial com CAM4, Stripchat, Chaturbate ou Stremio.
