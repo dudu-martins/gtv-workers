@@ -6,7 +6,7 @@ get(pattern,handler){const keys=[];const re=pattern.split('/').map(p=>{if(!p.sta
 async handle(path,url){for(const r of routes){const m=path.match(r.re);if(!m)continue;let response,status=200;const headers=new Headers();const res={headersSent:false,status(n){status=n;return this;},setHeader(k,v){headers.set(k,String(v));return this;},send(body){response=new Response(body,{status,headers});this.headersSent=true;return this;},sendStatus(n){status=n;return this.send(String(n));}};await r.handler({params:Object.fromEntries(r.keys.map((k,i)=>[k,decodeURIComponent(m[i+1])])),query:Object.fromEntries(url.searchParams)},res);return response||new Response('Empty response',{status:500});}return null;}
 };}};
 
-// ---------- Listas de países (embutidas do Express v1.5.5) ----------
+// ---------- Listas de países (embutidas do Express v1.5.6) ----------
 const CAM4_COUNTRIES = [{"code":"af","name":"Afeganistão"},{"code":"al","name":"Albânia"},{"code":"dz","name":"Argélia"},{"code":"as","name":"Samoa Americana"},{"code":"ad","name":"Andorra"},{"code":"ao","name":"Angola"},{"code":"ai","name":"Anguila"},{"code":"ag","name":"Antígua e Barbuda"},{"code":"ar","name":"Argentina"},{"code":"am","name":"Armênia"},{"code":"aw","name":"Aruba"},{"code":"au","name":"Austrália"},{"code":"at","name":"Áustria"},{"code":"az","name":"Azerbaijão"},{"code":"bs","name":"Bahamas"},{"code":"bh","name":"Barein"},{"code":"bd","name":"Bangladesh"},{"code":"bb","name":"Barbados"},{"code":"by","name":"Bielorrússia"},{"code":"be","name":"Bélgica"},{"code":"bz","name":"Belize"},{"code":"bj","name":"Benin"},{"code":"bm","name":"Bermudas"},{"code":"bt","name":"Butão"},{"code":"bo","name":"Bolívia"},{"code":"ba","name":"Bósnia e Herzegovina"},{"code":"bw","name":"Botsuana"},{"code":"bv","name":"Ilha Bouvet"},{"code":"br","name":"Brasil"},{"code":"bn","name":"Brunei"},{"code":"bg","name":"Bulgária"},{"code":"bf","name":"Burquina Faso"},{"code":"bi","name":"Burundi"},{"code":"kh","name":"Camboja"},{"code":"cm","name":"Camarões"},{"code":"ca","name":"Canadá"},{"code":"cv","name":"Cabo Verde"},{"code":"ky","name":"Ilhas Cayman"},{"code":"cf","name":"República Centro-Africana"},{"code":"td","name":"Chade"},{"code":"cl","name":"Chile"},{"code":"cn","name":"China"},{"code":"co","name":"Colômbia"},{"code":"km","name":"Comores"},{"code":"cg","name":"República do Congo"},{"code":"cd","name":"Congo - Kinshasa"},{"code":"ck","name":"Ilhas Cook"},{"code":"cr","name":"Costa Rica"},{"code":"ci","name":"Costa do Marfim"},{"code":"hr","name":"Croácia"},{"code":"cu","name":"Cuba"},{"code":"cw","name":"Curaçao"},{"code":"cy","name":"Chipre"},{"code":"cz","name":"Tchéquia"},{"code":"dk","name":"Dinamarca"},{"code":"dj","name":"Djibuti"},{"code":"dm","name":"Dominica"},{"code":"do","name":"República Dominicana"},{"code":"ec","name":"Equador"},{"code":"eg","name":"Egito"},{"code":"sv","name":"El Salvador"},{"code":"gq","name":"Guiné Equatorial"},{"code":"er","name":"Eritreia"},{"code":"ee","name":"Estônia"},{"code":"sz","name":"Essuatíni"},{"code":"et","name":"Etiópia"},{"code":"fk","name":"Ilhas Malvinas"},{"code":"fo","name":"Ilhas Faroé"},{"code":"fj","name":"Fiji"},{"code":"fi","name":"Finlândia"},{"code":"fr","name":"França"},{"code":"gf","name":"Guiana Francesa"},{"code":"pf","name":"Polinésia Francesa"},{"code":"ga","name":"Gabão"},{"code":"gm","name":"Gâmbia"},{"code":"ge","name":"Geórgia"},{"code":"de","name":"Alemanha"},{"code":"gh","name":"Gana"},{"code":"gi","name":"Gibraltar"},{"code":"gr","name":"Grécia"},{"code":"gl","name":"Groenlândia"},{"code":"gd","name":"Granada"},{"code":"gp","name":"Guadalupe"},{"code":"gu","name":"Guam"},{"code":"gt","name":"Guatemala"},{"code":"gn","name":"Guiné"},{"code":"gw","name":"Guiné-Bissau"},{"code":"gy","name":"Guiana"},{"code":"ht","name":"Haiti"},{"code":"va","name":"Cidade do Vaticano"},{"code":"hn","name":"Honduras"},{"code":"hk","name":"Hong Kong, RAE da China"},{"code":"hu","name":"Hungria"},{"code":"is","name":"Islândia"},{"code":"in","name":"Índia"},{"code":"id","name":"Indonésia"},{"code":"ir","name":"Irã"},{"code":"iq","name":"Iraque"},{"code":"ie","name":"Irlanda"},{"code":"il","name":"Israel"},{"code":"it","name":"Itália"},{"code":"jm","name":"Jamaica"},{"code":"jp","name":"Japão"},{"code":"je","name":"Jersey"},{"code":"jo","name":"Jordânia"},{"code":"kz","name":"Cazaquistão"},{"code":"ke","name":"Quênia"},{"code":"ki","name":"Quiribati"},{"code":"kp","name":"Coreia do Norte"},{"code":"kr","name":"Coreia do Sul"},{"code":"xk","name":"Kosovo"},{"code":"kw","name":"Kuwait"},{"code":"kg","name":"Quirguistão"},{"code":"la","name":"Laos"},{"code":"lv","name":"Letônia"},{"code":"lb","name":"Líbano"},{"code":"ls","name":"Lesoto"},{"code":"lr","name":"Libéria"},{"code":"ly","name":"Líbia"},{"code":"li","name":"Liechtenstein"},{"code":"lt","name":"Lituânia"},{"code":"lu","name":"Luxemburgo"},{"code":"mo","name":"Macau, RAE da China"},{"code":"mk","name":"Macedônia do Norte"},{"code":"mg","name":"Madagascar"},{"code":"mw","name":"Malaui"},{"code":"my","name":"Malásia"},{"code":"mv","name":"Maldivas"},{"code":"ml","name":"Mali"},{"code":"mt","name":"Malta"},{"code":"mh","name":"Ilhas Marshall"},{"code":"mq","name":"Martinica"},{"code":"mr","name":"Mauritânia"},{"code":"mu","name":"Maurício"},{"code":"mx","name":"México"},{"code":"fm","name":"Micronésia"},{"code":"md","name":"Moldávia"},{"code":"mc","name":"Mônaco"},{"code":"mn","name":"Mongólia"},{"code":"me","name":"Montenegro"},{"code":"ms","name":"Montserrat"},{"code":"ma","name":"Marrocos"},{"code":"mz","name":"Moçambique"},{"code":"mm","name":"Mianmar (Birmânia)"},{"code":"na","name":"Namíbia"},{"code":"nr","name":"Nauru"},{"code":"np","name":"Nepal"},{"code":"nl","name":"Países Baixos"},{"code":"an","name":"Antilhas Holandesas"},{"code":"nc","name":"Nova Caledônia"},{"code":"nz","name":"Nova Zelândia"},{"code":"ni","name":"Nicarágua"},{"code":"ne","name":"Níger"},{"code":"ng","name":"Nigéria"},{"code":"nu","name":"Niue"},{"code":"nf","name":"Ilha Norfolk"},{"code":"mp","name":"Ilhas Marianas do Norte"},{"code":"no","name":"Noruega"},{"code":"om","name":"Omã"},{"code":"pk","name":"Paquistão"},{"code":"pw","name":"Palau"},{"code":"ps","name":"Territórios palestinos"},{"code":"pa","name":"Panamá"},{"code":"pg","name":"Papua-Nova Guiné"},{"code":"py","name":"Paraguai"},{"code":"pe","name":"Peru"},{"code":"ph","name":"Filipinas"},{"code":"pn","name":"Ilhas Pitcairn"},{"code":"pl","name":"Polônia"},{"code":"pt","name":"Portugal"},{"code":"pr","name":"Porto Rico"},{"code":"qa","name":"Catar"},{"code":"re","name":"Reunião"},{"code":"ro","name":"Romênia"},{"code":"ru","name":"Rússia"},{"code":"rw","name":"Ruanda"},{"code":"bl","name":"São Bartolomeu"},{"code":"sh","name":"Santa Helena"},{"code":"kn","name":"São Cristóvão e Névis"},{"code":"lc","name":"Santa Lúcia"},{"code":"pm","name":"São Pedro e Miquelão"},{"code":"vc","name":"São Vicente e Granadinas"},{"code":"ws","name":"Samoa"},{"code":"sm","name":"San Marino"},{"code":"st","name":"São Tomé e Príncipe"},{"code":"sa","name":"Arábia Saudita"},{"code":"sn","name":"Senegal"},{"code":"rs","name":"Sérvia"},{"code":"sc","name":"Seicheles"},{"code":"sl","name":"Serra Leoa"},{"code":"sg","name":"Singapura"},{"code":"sk","name":"Eslováquia"},{"code":"si","name":"Eslovênia"},{"code":"sb","name":"Ilhas Salomão"},{"code":"so","name":"Somália"},{"code":"za","name":"África do Sul"},{"code":"es","name":"Espanha"},{"code":"lk","name":"Sri Lanka"},{"code":"sd","name":"Sudão"},{"code":"sr","name":"Suriname"},{"code":"sj","name":"Svalbard e Jan Mayen"},{"code":"se","name":"Suécia"},{"code":"ch","name":"Suíça"},{"code":"sy","name":"Síria"},{"code":"tw","name":"Taiwan"},{"code":"tj","name":"Tadjiquistão"},{"code":"tz","name":"Tanzânia"},{"code":"th","name":"Tailândia"},{"code":"tl","name":"Timor-Leste"},{"code":"tg","name":"Togo"},{"code":"tk","name":"Tokelau"},{"code":"to","name":"Tonga"},{"code":"tt","name":"Trinidad e Tobago"},{"code":"tn","name":"Tunísia"},{"code":"tr","name":"Turquia"},{"code":"tm","name":"Turcomenistão"},{"code":"tc","name":"Ilhas Turcas e Caicos"},{"code":"tv","name":"Tuvalu"},{"code":"ua","name":"Ucrânia"},{"code":"ae","name":"Emirados Árabes Unidos"},{"code":"gb","name":"Reino Unido"},{"code":"us","name":"Estados Unidos"},{"code":"um","name":"Ilhas Menores Distantes dos EUA"},{"code":"uy","name":"Uruguai"},{"code":"uz","name":"Uzbequistão"},{"code":"vu","name":"Vanuatu"},{"code":"ve","name":"Venezuela"},{"code":"vn","name":"Vietnã"},{"code":"vg","name":"Ilhas Virgens Britânicas"},{"code":"vi","name":"Ilhas Virgens Americanas"},{"code":"wf","name":"Wallis e Futuna"},{"code":"eh","name":"Saara Ocidental"},{"code":"ye","name":"Iêmen"},{"code":"zm","name":"Zâmbia"},{"code":"zw","name":"Zimbábue"}];
 const STRIPCHAT_COUNTRIES = [{"code":"za","name":"África do Sul"},{"code":"al","name":"Albânia"},{"code":"de","name":"Alemanha"},{"code":"dz","name":"Argélia"},{"code":"ar","name":"Argentina"},{"code":"am","name":"Armênia"},{"code":"au","name":"Austrália"},{"code":"at","name":"Áustria"},{"code":"az","name":"Azerbaijão"},{"code":"bd","name":"Bangladesh"},{"code":"be","name":"Bélgica"},{"code":"bo","name":"Bolívia"},{"code":"br","name":"Brasil"},{"code":"bg","name":"Bulgária"},{"code":"ca","name":"Canadá"},{"code":"cl","name":"Chile"},{"code":"cn","name":"China"},{"code":"co","name":"Colômbia"},{"code":"kr","name":"Coreia do Sul"},{"code":"cr","name":"Costa Rica"},{"code":"hr","name":"Croácia"},{"code":"dk","name":"Dinamarca"},{"code":"eg","name":"Egito"},{"code":"sv","name":"El Salvador"},{"code":"ec","name":"Equador"},{"code":"sk","name":"Eslováquia"},{"code":"si","name":"Eslovênia"},{"code":"es","name":"Espanha"},{"code":"us","name":"Estados Unidos"},{"code":"ee","name":"Estônia"},{"code":"ph","name":"Filipinas"},{"code":"fi","name":"Finlândia"},{"code":"fr","name":"França"},{"code":"gh","name":"Gana"},{"code":"ge","name":"Geórgia"},{"code":"gr","name":"Grécia"},{"code":"gt","name":"Guatemala"},{"code":"hn","name":"Honduras"},{"code":"hk","name":"Hong Kong, RAE da China"},{"code":"hu","name":"Hungria"},{"code":"in","name":"Índia"},{"code":"id","name":"Indonésia"},{"code":"ie","name":"Irlanda"},{"code":"il","name":"Israel"},{"code":"it","name":"Itália"},{"code":"jm","name":"Jamaica"},{"code":"jp","name":"Japão"},{"code":"lv","name":"Letônia"},{"code":"lt","name":"Lituânia"},{"code":"mg","name":"Madagascar"},{"code":"my","name":"Malásia"},{"code":"ma","name":"Marrocos"},{"code":"mx","name":"México"},{"code":"np","name":"Nepal"},{"code":"ni","name":"Nicarágua"},{"code":"ng","name":"Nigéria"},{"code":"no","name":"Noruega"},{"code":"nz","name":"Nova Zelândia"},{"code":"nl","name":"Países Baixos"},{"code":"pa","name":"Panamá"},{"code":"pk","name":"Paquistão"},{"code":"py","name":"Paraguai"},{"code":"pe","name":"Peru"},{"code":"pl","name":"Polônia"},{"code":"pr","name":"Porto Rico"},{"code":"pt","name":"Portugal"},{"code":"ke","name":"Quênia"},{"code":"gb","name":"Reino Unido"},{"code":"do","name":"República Dominicana"},{"code":"ro","name":"Romênia"},{"code":"ru","name":"Rússia"},{"code":"rs","name":"Sérvia"},{"code":"lk","name":"Sri Lanka"},{"code":"se","name":"Suécia"},{"code":"ch","name":"Suíça"},{"code":"sr","name":"Suriname"},{"code":"th","name":"Tailândia"},{"code":"tw","name":"Taiwan"},{"code":"cz","name":"Tchéquia"},{"code":"tr","name":"Turquia"},{"code":"ua","name":"Ucrânia"},{"code":"ug","name":"Uganda"},{"code":"uy","name":"Uruguai"},{"code":"ve","name":"Venezuela"},{"code":"vn","name":"Vietnã"},{"code":"zw","name":"Zimbábue"}];
 const CHATURBATE_COUNTRIES = [{"code":"za","name":"África do Sul"},{"code":"de","name":"Alemanha"},{"code":"ar","name":"Argentina"},{"code":"au","name":"Austrália"},{"code":"at","name":"Áustria"},{"code":"bd","name":"Bangladesh"},{"code":"be","name":"Bélgica"},{"code":"br","name":"Brasil"},{"code":"bg","name":"Bulgária"},{"code":"ca","name":"Canadá"},{"code":"cl","name":"Chile"},{"code":"cn","name":"China"},{"code":"co","name":"Colômbia"},{"code":"hr","name":"Croácia"},{"code":"dk","name":"Dinamarca"},{"code":"eg","name":"Egito"},{"code":"ec","name":"Equador"},{"code":"es","name":"Espanha"},{"code":"us","name":"Estados Unidos"},{"code":"ph","name":"Filipinas"},{"code":"fi","name":"Finlândia"},{"code":"fr","name":"França"},{"code":"ge","name":"Geórgia"},{"code":"gr","name":"Grécia"},{"code":"hk","name":"Hong Kong"},{"code":"in","name":"Índia"},{"code":"ie","name":"Irlanda"},{"code":"il","name":"Israel"},{"code":"it","name":"Itália"},{"code":"jm","name":"Jamaica"},{"code":"jp","name":"Japão"},{"code":"lt","name":"Lituânia"},{"code":"mg","name":"Madagascar"},{"code":"mt","name":"Malta"},{"code":"mx","name":"México"},{"code":"ng","name":"Nigéria"},{"code":"no","name":"Noruega"},{"code":"nz","name":"Nova Zelândia"},{"code":"nl","name":"Países Baixos"},{"code":"pk","name":"Paquistão"},{"code":"pl","name":"Polônia"},{"code":"pt","name":"Portugal"},{"code":"gb","name":"Reino Unido"},{"code":"ro","name":"Romênia"},{"code":"ru","name":"Rússia"},{"code":"se","name":"Suécia"},{"code":"ch","name":"Suíça"},{"code":"tw","name":"Taiwan"},{"code":"tr","name":"Turquia"},{"code":"ua","name":"Ucrânia"},{"code":"ug","name":"Uganda"},{"code":"uy","name":"Uruguai"},{"code":"ve","name":"Venezuela"}];
@@ -1597,27 +1597,26 @@ function createChaturbate(PUBLIC_URL) {
     if (titulo) linhas.push(titulo);
     return linhas.length ? linhas.join("\n") : "Transmissão ao vivo";
   }
-  // Stream do Chaturbate (v1.5.5): DIRETO primeiro, Duckurbate como
-  // fallback. O chatvideocontext minta um token NOVO a cada chamada —
-  // e o token do HLS só vale para a 1ª sessão que o usa (a 2ª leitura
-  // do mesmo token volta "w3: session_duplicated", que no player é o
-  // HTTP 403). O Duckurbate reaproveita o MESMO token por sala por um
-  // tempo (provado ao vivo em 2026-12-06: duas chamadas seguidas
-  // devolveram o token idêntico), então quem já usou o token — o
-  // próprio Dudu num play anterior, ou outro usuário — deixa o replay
-  // em 403 até o token girar. Por isso cada play pede um token fresco
-  // ao direto (4 tentativas, rápido); sem cache de stream, porque
-  // guardar token é guardar token morto. O Duckurbate só entra se o
-  // direto falhar (colo bloqueado). No Termux do Dudu o direto falha
-  // sempre (colo GIG) e cai no Duckurbate como antes; no Workers, se
-  // o direto responder, o play usa token fresco. Só se usa o
-  // `directUrl` do Duckurbate (HLS mmcdn com token) — a variante via
-  // proxy próprio deles não tocou no celular do Dudu, então nem é
-  // oferecida. O addon NÃO usa o link de afiliado deles (só
-  // Room/externalUrl) e NÃO gera comissão: só lê a URL de stream.
-  // A meta continua tentando só o direto (sem fallback), porque o
-  // catálogo já deixa a sala em cache e a meta quase nunca precisa
-  // da API.
+  // Stream do Chaturbate (v1.5.6): DUAS opções — o direto (token
+  // fresco por play) e o proxy do Duckurbate. O token do HLS só vale
+  // para a 1ª sessão que o usa (a 2ª leitura do mesmo token volta
+  // "w3: session_duplicated", que no player é o HTTP 403), e o
+  // Duckurbate reaproveita o MESMO token por sala por um tempo —
+  // então o direto 403 é comum em sala popular. O proxy deles
+  // (/px/<base64 da playlist>) é a saída: a playlist passa pelo
+  // servidor deles (que segura a sessão com o mmcdn) e carrega de
+  // novo toda vez — provado ao vivo em 2026-12-06 com o chillbicrew,
+  // duas leituras seguidas OK, diferente do token direto. Na v1.4.7
+  // o proxy não tocou no celular do Dudu, mas como 2ª opção não
+  // custa nada tentar: se o direto der 403, é só trocar para o
+  // "via proxy" na lista de streams. O direto é tentado em paralelo
+  // com o Duckurbate (2 tentativas, falha rápido se o colo estiver
+  // bloqueado); sem cache de stream, porque guardar token é guardar
+  // token morto. Só se usa o `directUrl` e o proxy do Duckurbate —
+  // o addon NÃO usa o link de afiliado deles (só Room/externalUrl)
+  // e NÃO gera comissão: só lê as URLs de stream. A meta continua
+  // tentando só o direto (sem fallback), porque o catálogo já deixa
+  // a sala em cache e a meta quase nunca precisa da API.
   // Stream do Chaturbate: SÓ o endpoint do Duckurbate. O direto
   // (chatvideocontext) foi retirado do stream em 2026-12-05 a pedido
   // do Dudu: no Termux dele ele falha sempre (colo GIG) e as 8
@@ -1635,9 +1634,15 @@ function createChaturbate(PUBLIC_URL) {
       encodeURIComponent(PREFIX + usuario) + ".json";
     const data = await getJson(url, { attempts: 2, retry429: false, referer: "https://duckurbate.xyz/" });
     const direct = data?.directUrl;
-    if (typeof direct !== "string" || !direct.startsWith("http")) throw new Error("Duckurbate: sem stream");
+    const proxy = Array.isArray(data?.streams)
+      ? data.streams.find(s => s?.title === "Via proxy" && typeof s?.url === "string" && s.url.startsWith("http"))?.url
+      : null;
+    const out = [];
+    if (typeof direct === "string" && direct.startsWith("http")) out.push({ name: "Chaturbate", title: "Ao vivo • HLS", url: direct });
+    if (proxy) out.push({ name: "Chaturbate", title: "Ao vivo • via proxy", url: proxy });
+    if (!out.length) throw new Error("Duckurbate: sem stream");
     console.log("[Chaturbate stream] Duckurbate OK:", usuario);
-    return [{ name: "Chaturbate", title: "Ao vivo • HLS", url: direct }];
+    return out;
   }
 
   function chatVideoContextDirect(usuario, attempts = 8) {
@@ -1650,7 +1655,7 @@ function createChaturbate(PUBLIC_URL) {
   }
 
   async function streamViaDirect(usuario) {
-    const ctx = await chatVideoContextDirect(usuario, 4);
+    const ctx = await chatVideoContextDirect(usuario, 2);
     const hls = ctx?.hls_source;
     if (typeof hls !== "string" || !hls.startsWith("http")) throw new Error("chatvideocontext: sem hls_source");
     console.log("[Chaturbate stream] direto OK:", usuario);
@@ -1703,17 +1708,21 @@ function createChaturbate(PUBLIC_URL) {
   async function stream({ id }) {
     if (typeof id !== "string" || !id.startsWith(PREFIX)) return { streams: [] };
     const usuario = id.slice(PREFIX.length);
-    try {
-      return { streams: withHints(await streamViaDirect(usuario)) };
-    } catch (e) {
-      console.error("[Chaturbate stream] direto falhou, tentando Duckurbate:", usuario, e.message);
+    // Direto e Duckurbate em paralelo: o direto minta token fresco,
+    // o Duckurbate traz o direto dele + o proxy. Sem duplicar URL.
+    const [direct, duck] = await Promise.allSettled([
+      streamViaDirect(usuario),
+      streamViaDuckurbate(usuario)
+    ]);
+    const out = [];
+    if (direct.status === "fulfilled") out.push(...direct.value);
+    else console.error("[Chaturbate stream] direto falhou:", usuario, direct.reason?.message);
+    if (duck.status === "fulfilled") {
+      for (const s of duck.value) if (!out.some(o => o.url === s.url)) out.push(s);
+    } else {
+      console.error("[Chaturbate stream]", usuario, duck.reason?.message);
     }
-    try {
-      return { streams: withHints(await streamViaDuckurbate(usuario)) };
-    } catch (e) {
-      console.error("[Chaturbate stream]", usuario, e.message);
-      return { streams: [] };
-    }
+    return { streams: withHints(out) };
   }
 
   return { catalog, meta, stream, router, genreOptions: CHATURBATE_GENRE_OPTIONS, countries: CHATURBATE_COUNTRIES, genreFilter };
@@ -1728,7 +1737,7 @@ let providers = null, activeOrigin = null;
 
 function manifest(origin) {
   return {
-    id: "community.gtv", version: "1.5.5", name: "G-TV",
+    id: "community.gtv", version: "1.5.6", name: "G-TV",
     description: "CAM4, Stripchat e Chaturbate (todos os países) · Câmeras masculinas · Conteúdo adulto 18+",
     logo: origin + "/logo.jpeg",
     resources: ["catalog", "meta", "stream"], types: ["tv"],

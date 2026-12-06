@@ -96,7 +96,7 @@ let r = await req("/health");
 assert.equal((await r.json()).ok, true); checks++;
 const manifest = await getJson("/manifest.json");
 assert.equal(manifest.id, "community.gtv"); checks++;
-assert.equal(manifest.version, "1.5.5"); checks++;
+assert.equal(manifest.version, "1.5.6"); checks++;
 assert.equal(manifest.name, "G-TV"); checks++;
 assert.deepEqual(manifest.idPrefixes, ["cam4:", "stripchat:", "chaturbate:"]); checks++;
 assert.equal(manifest.catalogs.length, 3); checks++;
@@ -214,11 +214,15 @@ assert.equal(streams.streams[0].url, "https://example.test/live.m3u8"); checks++
 streams = await getJson("/stream/tv/stripchat%3AStripBrasil.json");
 assert.ok(streams.streams[0].url.endsWith("/StripBrasil/master.m3u8")); checks++;
 streams = await getJson("/stream/tv/chaturbate%3ACbBrasil.json");
-assert.equal(streams.streams.length, 1, "Chaturbate: só 1 opção de stream"); checks++;
+assert.equal(streams.streams.length, 3, "Chaturbate: direto + Duckurbate (direto + proxy)"); checks++;
 assert.equal(streams.streams[0].url, "https://example.test/chaturbate.m3u8", "Chaturbate: HLS direto com token fresco"); checks++;
+assert.equal(streams.streams[1].url, "https://example.test/duck-direct.m3u8", "Chaturbate: direto do Duckurbate"); checks++;
+assert.equal(streams.streams[2].url, "https://duckurbate.xyz/p/abc.m3u8", "Chaturbate: via proxy do Duckurbate"); checks++;
 globalThis.__failChatCtx = true;
 streams = await getJson("/stream/tv/chaturbate%3ACbBrasil.json");
-assert.equal(streams.streams[0].url, "https://example.test/duck-direct.m3u8", "Chaturbate: fallback para o Duckurbate"); checks++;
+assert.equal(streams.streams.length, 2, "Chaturbate: sem o direto, só Duckurbate"); checks++;
+assert.equal(streams.streams[0].url, "https://example.test/duck-direct.m3u8", "Chaturbate: direto do Duckurbate"); checks++;
+assert.equal(streams.streams[1].url, "https://duckurbate.xyz/p/abc.m3u8", "Chaturbate: via proxy do Duckurbate"); checks++;
 globalThis.__failChatCtx = false;
 
 // ---- Imagens ----

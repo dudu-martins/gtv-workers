@@ -1,5 +1,5 @@
 // build-worker.mjs — monta worker.mjs (Cloudflare Workers, ESM) a partir do
-// Express v1.5.5 em ../gtv + o esqueleto do worker antigo (old-worker.mjs).
+// Express v1.5.6 em ../gtv + o esqueleto do worker antigo (old-worker.mjs).
 //
 // O que ele faz:
 //  - reaproveita do worker antigo: imports, shim mínimo de express.Router(),
@@ -9,7 +9,7 @@
 //    `require`, renomeia as constantes de módulo para não colidirem
 //    (CAM4_*/STRIPCHAT_*/CHATURBATE_*) e troca `module.exports = function`
 //    por declaração de função. O resto da lógica vem idêntico.
-//  - escreve o rodapé: manifest v1.5.5, route() e export default.
+//  - escreve o rodapé: manifest v1.5.6, route() e export default.
 //
 // Uso: node build-worker.mjs   (no diretório deste arquivo)
 // Saída: worker.mjs
@@ -103,7 +103,7 @@ let providers = null, activeOrigin = null;
 
 function manifest(origin) {
   return {
-    id: "community.gtv", version: "1.5.5", name: "G-TV",
+    id: "community.gtv", version: "1.5.6", name: "G-TV",
     description: "CAM4, Stripchat e Chaturbate (todos os países) · Câmeras masculinas · Conteúdo adulto 18+",
     logo: origin + "/logo.jpeg",
     resources: ["catalog", "meta", "stream"], types: ["tv"],
@@ -153,7 +153,7 @@ ${exportDefault}
 const out = [
   header.trimEnd(),
   "",
-  "// ---------- Listas de países (embutidas do Express v1.5.5) ----------",
+  "// ---------- Listas de países (embutidas do Express v1.5.6) ----------",
   `const CAM4_COUNTRIES = ${JSON.stringify(cam4Countries)};`,
   `const STRIPCHAT_COUNTRIES = ${JSON.stringify(stripCountries)};`,
   `const CHATURBATE_COUNTRIES = ${JSON.stringify(cbCountries)};`,
