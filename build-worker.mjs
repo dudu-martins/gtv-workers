@@ -1,15 +1,16 @@
 // build-worker.mjs — monta worker.mjs (Cloudflare Workers, ESM) a partir do
-// Express v1.5.8 em ../gtv + o esqueleto do worker antigo (old-worker.mjs).
+// Express v1.5.9 em ../gtv + o esqueleto do worker antigo (old-worker.mjs).
 //
 // O que ele faz:
 //  - reaproveita do worker antigo: imports, shim mínimo de express.Router(),
 //    a linha LOGO_B64 (logo JPEG embutido, preservado) e o `export default`.
-//  - embute as 3 listas de países como JSON (235 CAM4 / 86 Stripchat / 53 Chaturbate).
-//  - porta cam4.js, stripchat.js e chaturbate.js do Express: tira os
-//    `require`, renomeia as constantes de módulo para não colidirem
-//    (CAM4_*/STRIPCHAT_*/CHATURBATE_*) e troca `module.exports = function`
-//    por declaração de função. O resto da lógica vem idêntico.
-//  - escreve o rodapé: manifest v1.5.8, route() e export default.
+//  - embute as 2 listas de países como JSON (235 CAM4 / 86 Stripchat).
+//  - porta cam4.js e stripchat.js do Express: tira os `require`, renomeia
+//    as constantes de módulo para não colidirem (CAM4_*/STRIPCHAT_*) e troca
+//    `module.exports = function` por declaração de função. O resto da lógica
+//    vem idêntico. (O Chaturbate saiu do addon na v1.5.9, a pedido do Dudu;
+//    o código dele continua guardado em ../gtv/chaturbate.js.)
+//  - escreve o rodapé: manifest v1.5.9, route() e export default.
 //
 // Uso: node build-worker.mjs   (no diretório deste arquivo)
 // Saída: worker.mjs
@@ -24,8 +25,7 @@ const require = createRequire(import.meta.url);
 
 const cam4Countries = require(join(gtv, "cam4-countries.js"));
 const stripCountries = require(join(gtv, "stripchat-countries.js"));
-const cbCountries = require(join(gtv, "chaturbate-countries.js"));
-console.log("países:", cam4Countries.length, "CAM4 /", stripCountries.length, "Stripchat /", cbCountries.length, "Chaturbate");
+console.log("países:", cam4Countries.length, "CAM4 /", stripCountries.length, "Stripchat");
 
 const oldWorker = readFileSync(join(here, "old-worker.mjs"), "utf8");
 
@@ -82,20 +82,8 @@ const stripSrc = transform(readFileSync(join(gtv, "stripchat.js"), "utf8"), {
   ],
 });
 
-const cbSrc = transform(readFileSync(join(gtv, "chaturbate.js"), "utf8"), {
-  remove: ['const express = require("express");', 'const COUNTRIES = require("./chaturbate-countries");'],
-  renames: [
-    ["COUNTRY_BY_NAME", "CHATURBATE_COUNTRY_BY_NAME"],
-    ["COUNTRY_BY_CODE", "CHATURBATE_COUNTRY_BY_CODE"],
-    ["GENRE_OPTIONS", "CHATURBATE_GENRE_OPTIONS"],
-    ["COUNTRIES", "CHATURBATE_COUNTRIES"],
-    ["flagEmoji", "chaturbateFlagEmoji"],
-    ["module.exports = function createChaturbate", "function createChaturbate"],
-  ],
-});
-
 // Sanidade: nada de require/module.exports pode sobrar no código portado.
-for (const [nome, src] of [["cam4", cam4Src], ["stripchat", stripSrc], ["chaturbate", cbSrc]]) {
+for (const [nome, src] of [["cam4", cam4Src], ["stripchat", stripSrc]]) {
   if (/require\(|module\.exports/.test(src)) throw new Error(nome + ": sobrou require/module.exports");
 }
 
@@ -106,15 +94,14 @@ let providers = null, activeOrigin = null;
 
 function manifest(origin) {
   return {
-    id: "community.gtv", version: "1.5.8", name: "G-TV",
-    description: "CAM4, Stripchat e Chaturbate (todos os países) · Câmeras masculinas · Conteúdo adulto 18+",
+    id: "community.gtv", version: "1.5.9", name: "G-TV",
+    description: "CAM4 e Stripchat (todos os países) · Câmeras masculinas · Conteúdo adulto 18+",
     logo: origin + "/logo.jpeg",
     resources: ["catalog", "meta", "stream"], types: ["tv"],
-    idPrefixes: ["cam4:", "stripchat:", "chaturbate:"],
+    idPrefixes: ["cam4:", "stripchat:"],
     catalogs: [
       { type: "tv", id: "cam4", name: "Cam4", extra: [{ name: "genre", options: CAM4_GENRE_OPTIONS }, { name: "search" }, { name: "skip" }] },
-      { type: "tv", id: "stripchat", name: "Stripchat", extra: [{ name: "genre", options: STRIPCHAT_GENRE_OPTIONS }, { name: "search" }, { name: "skip" }] },
-      { type: "tv", id: "chaturbate", name: "Chaturbate", extra: [{ name: "genre", options: CHATURBATE_GENRE_OPTIONS }, { name: "search" }, { name: "skip" }] }
+      { type: "tv", id: "stripchat", name: "Stripchat", extra: [{ name: "genre", options: STRIPCHAT_GENRE_OPTIONS }, { name: "search" }, { name: "skip" }] }
     ],
     behaviorHints: { adult: true }
   };
@@ -130,14 +117,14 @@ async function route(request, env) {
   const parsed = new URL(origin);
   if (!["http:", "https:"].includes(parsed.protocol) || parsed.search || parsed.hash || parsed.username || parsed.password || parsed.pathname !== "/") throw Error("PUBLIC_URL inválida");
   if (!providers || activeOrigin !== origin) {
-    providers = { cam4: createCam4(origin), stripchat: createStripchat(origin), chaturbate: createChaturbate(origin) };
+    providers = { cam4: createCam4(origin), stripchat: createStripchat(origin) };
     activeOrigin = origin;
   }
   if (url.pathname === "/health") return json({ ok: true, addon: "G-TV", runtime: "workers" });
   if (url.pathname === "/manifest.json") return json(manifest(origin));
   if (["/logo.png", "/logo.jpeg", "/logo.jpg"].includes(url.pathname)) return new Response(Buffer.from(LOGO_B64, "base64"), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400" } });
   if (url.pathname === "/") return new Response("G-TV 18+ — instale " + origin + "/manifest.json");
-  for (const name of ["cam4", "stripchat", "chaturbate"]) if (url.pathname.startsWith("/" + name + "/")) return await providers[name].router.handle(url.pathname.slice(name.length + 1), url) || new Response("Not found", { status: 404 });
+  for (const name of ["cam4", "stripchat"]) if (url.pathname.startsWith("/" + name + "/")) return await providers[name].router.handle(url.pathname.slice(name.length + 1), url) || new Response("Not found", { status: 404 });
   const match = url.pathname.match(/^\\/(catalog|meta|stream)\\/([^/]+)\\/([^/]+?)(?:\\/([^/]+))?\\.json$/);
   if (!match) return new Response("Not found", { status: 404 });
   const [, resource, type, encodedId, encodedExtra] = match;
@@ -156,19 +143,15 @@ ${exportDefault}
 const out = [
   header.trimEnd(),
   "",
-  "// ---------- Listas de países (embutidas do Express v1.5.8) ----------",
+  "// ---------- Listas de países (embutidas do Express v1.5.9) ----------",
   `const CAM4_COUNTRIES = ${JSON.stringify(cam4Countries)};`,
   `const STRIPCHAT_COUNTRIES = ${JSON.stringify(stripCountries)};`,
-  `const CHATURBATE_COUNTRIES = ${JSON.stringify(cbCountries)};`,
   "",
   "// ---------- CAM4 (portado de ../gtv/cam4.js) ----------",
   cam4Src,
   "",
   "// ---------- Stripchat (portado de ../gtv/stripchat.js) ----------",
   stripSrc,
-  "",
-  "// ---------- Chaturbate (portado de ../gtv/chaturbate.js) ----------",
-  cbSrc,
   "",
   "// ---------- Logo JPEG embutido (preservado do worker antigo) ----------",
   logoLine,
